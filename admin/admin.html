@@ -1,0 +1,443 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            --primary-color: #4F46E5;
+            --background-color: #F9FAFB;
+            --card-background: #FFFFFF;
+            --text-color: #1F2937;
+            --subtle-text-color: #6B7280;
+            --border-color: #E5E7EB;
+            --success-color: #10B981;
+            --error-color: #EF4444;
+            --warning-color: #F59E0B;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        #login-form, #key-management {
+            background-color: var(--card-background);
+            border-radius: 0.5rem;
+            padding: 2rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+        }
+
+        .hidden { display: none; }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        label {
+            font-weight: 500;
+        }
+
+        input[type="password"], input[type="search"] {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.375rem;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #4338CA;
+        }
+
+        button:disabled {
+            background-color: #A5B4FC;
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: var(--error-color);
+            text-align: center;
+        }
+
+        #key-management-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #search-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        th, td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: var(--background-color);
+            font-weight: 600;
+            color: var(--subtle-text-color);
+        }
+
+        td.actions {
+            display: flex;
+            gap: 0.5rem; /* Space between buttons */
+        }
+
+        td.actions button {
+            padding: 0.5rem 1rem;
+            margin-right: 0; /* Remove individual button margin */
+        }
+
+        .action-button-extend { background-color: var(--primary-color); }
+        .action-button-revoke { background-color: var(--error-color); }
+
+        /* Pagination styles */
+        #pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 1.5rem;
+            gap: 1rem;
+        }
+
+        /* Snackbar styles */
+        #snackbar {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: var(--text-color);
+            color: #fff;
+            text-align: center;
+            border-radius: 0.375rem;
+            padding: 16px;
+            position: fixed;
+            z-index: 1;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 30px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        #snackbar.show {
+            visibility: visible;
+            -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        #snackbar .message {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        @-webkit-keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @-webkit-keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
+
+        @keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="login-section">
+            <h1>Admin Panel</h1>
+            <div id="login-form">
+                <h2>Login</h2>
+                <form onsubmit="login(event)">
+                    <label for="apiKey">Master API Key:</label>
+                    <input type="password" id="apiKey" name="apiKey" required>
+                    <button type="submit">Login</button>
+                </form>
+                <p id="login-error" class="error hidden"></p>
+            </div>
+        </div>
+
+        <div id="key-management" class="hidden">
+            <div id="key-management-header">
+                <h2>API Key Management</h2>
+                <div>
+                    <button onclick="generateKey()">Generate New Key</button>
+                    <button onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div id="search-container">
+                <input type="search" id="search-input" placeholder="Search for a key...">
+                <button id="search-btn">Search</button>
+                <button id="clear-search-btn">Clear</button>
+            </div>
+            
+            <h3>Active User Keys</h3>
+            <table id="keys-table">
+                <thead>
+                    <tr>
+                        <th>Key</th>
+                        <th>Created At</th>
+                        <th>Expires At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Key rows will be inserted here -->
+                </tbody>
+            </table>
+            <div id="pagination">
+                <button id="prev-page">Previous</button>
+                <span id="page-info"></span>
+                <button id="next-page">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="snackbar">
+        <span class="message"></span>
+    </div>
+
+    <script>
+        const loginSection = document.getElementById('login-section');
+        const keyManagement = document.getElementById('key-management');
+        const apiKeyInput = document.getElementById('apiKey');
+        const loginError = document.getElementById('login-error');
+        const keysTableBody = document.querySelector('#keys-table tbody');
+        const snackbar = document.getElementById('snackbar');
+        const snackbarMessage = snackbar.querySelector('.message');
+        const prevPageBtn = document.getElementById('prev-page');
+        const nextPageBtn = document.getElementById('next-page');
+        const pageInfo = document.getElementById('page-info');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+
+        let currentPage = 1;
+        const pageSize = 10;
+        let searchQuery = '';
+
+        function showSnackbar(message, type = 'info', duration = 3000) {
+            snackbarMessage.textContent = message;
+            snackbar.className = 'show';
+
+            setTimeout(() => {
+                snackbar.classList.remove('show');
+            }, duration);
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const masterKey = apiKeyInput.value;
+            sessionStorage.setItem('masterKey', masterKey);
+            fetchKeys(1, '');
+        }
+
+        function logout() {
+            sessionStorage.removeItem('masterKey');
+            loginSection.classList.remove('hidden');
+            keyManagement.classList.add('hidden');
+            apiKeyInput.value = '';
+        }
+
+        async function fetchKeys(page, query) {
+            const masterKey = sessionStorage.getItem('masterKey');
+            if (!masterKey) {
+                logout();
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/api/keys?page=${page}&pageSize=${pageSize}&search=${query}`, {
+                    headers: { 'X-API-Key': masterKey }
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    loginError.textContent = 'Invalid Master API Key.';
+                    loginError.classList.remove('hidden');
+                    logout();
+                    return;
+                }
+                if (!response.ok) {
+                    throw new Error('Failed to fetch keys.');
+                }
+
+                const data = await response.json();
+                populateKeysTable(data.keys);
+                renderPagination(data.page, data.totalPages);
+                currentPage = data.page;
+                searchQuery = query;
+
+                loginSection.classList.add('hidden');
+                keyManagement.classList.remove('hidden');
+                loginError.classList.add('hidden');
+            } catch (error) {
+                loginError.textContent = error.message;
+                loginError.classList.remove('hidden');
+                logout();
+            }
+        }
+
+        function populateKeysTable(keys) {
+            keysTableBody.innerHTML = '';
+            if (!keys || keys.length === 0) {
+                const row = `<tr><td colspan="4" style="text-align: center;">No active keys found.</td></tr>`;
+                keysTableBody.innerHTML = row;
+                return;
+            }
+            keys.forEach(key => {
+                const expiresAt = new Date(new Date(key.createdAt).getTime() + 30 * 24 * 60 * 60 * 1000);
+                const row = `
+                    <tr>
+                        <td><code>${key.key}</code></td>
+                        <td>${new Date(key.createdAt).toLocaleString()}</td>
+                        <td>${expiresAt.toLocaleString()}</td>
+                        <td class="actions">
+                            <button class="action-button-extend" onclick="extendKey('${key.id}')">Extend</button>
+                            <button class="action-button-revoke" onclick="revokeKey('${key.id}')">Revoke</button>
+                        </td>
+                    </tr>
+                `;
+                keysTableBody.innerHTML += row;
+            });
+        }
+
+        function renderPagination(page, totalPages) {
+            if (totalPages <= 1) {
+                document.getElementById('pagination').classList.add('hidden');
+                return;
+            }
+            document.getElementById('pagination').classList.remove('hidden');
+
+            pageInfo.textContent = `Page ${page} of ${totalPages}`;
+            prevPageBtn.disabled = page <= 1;
+            nextPageBtn.disabled = page >= totalPages;
+        }
+
+        prevPageBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                fetchKeys(currentPage - 1, searchQuery);
+            }
+        });
+
+        nextPageBtn.addEventListener('click', () => {
+            fetchKeys(currentPage + 1, searchQuery);
+        });
+
+        searchBtn.addEventListener('click', () => {
+            fetchKeys(1, searchInput.value);
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            fetchKeys(1, '');
+        });
+
+        async function generateKey() {
+            const masterKey = sessionStorage.getItem('masterKey');
+            const response = await fetch('/admin/generate-user-key', {
+                method: 'POST',
+                headers: { 'X-API-Key': masterKey }
+            });
+            if (response.ok) {
+                showSnackbar('New API key generated successfully!', 'success');
+            } else {
+                showSnackbar('Failed to generate new API key.', 'error');
+            }
+            fetchKeys(currentPage, searchQuery);
+        }
+
+        async function extendKey(keyId) {
+            const masterKey = sessionStorage.getItem('masterKey');
+            const response = await fetch('/admin/extend-user-key', {
+                method: 'POST',
+                headers: { 'X-API-Key': masterKey, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ keyId })
+            });
+            if (response.ok) {
+                showSnackbar('API key extended successfully!', 'success');
+            } else {
+                showSnackbar('Failed to extend API key.', 'error');
+            }
+            fetchKeys(currentPage, searchQuery);
+        }
+
+        async function revokeKey(keyId) {
+            const masterKey = sessionStorage.getItem('masterKey');
+            const response = await fetch('/admin/revoke-user-key', {
+                method: 'POST',
+                headers: { 'X-API-Key': masterKey, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ keyId })
+            });
+            if (response.ok) {
+                showSnackbar('API key revoked successfully!', 'success');
+            } else {
+                showSnackbar('Failed to revoke API key.', 'error');
+            }
+            fetchKeys(currentPage, searchQuery);
+        }
+
+        // Check if already logged in
+        if (sessionStorage.getItem('masterKey')) {
+            fetchKeys(1, '');
+        }
+    </script>
+</body>
+</html>
