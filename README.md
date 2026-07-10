@@ -1,4 +1,4 @@
-﻿# RSD 10 ù Headless Torrent Streaming Server
+﻿# RSD 10 Headless Torrent Streaming Server
 
 A Go-based headless backend server for streaming video from torrents in real time.
 Designed to be used with a Chrome extension that provides the player UI.
