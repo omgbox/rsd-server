@@ -5,13 +5,13 @@ Designed to be used with a Chrome extension that provides the player UI.
 
 ## Features
 
-- **Instant streaming** ù stream video files directly from magnet links or `.torrent` URLs
-- **HTTP range support** ù seek anywhere in a video while it is still downloading
-- **Subtitle extraction** ù extracts embedded subtitle tracks to WebVTT via ffmpeg
-- **API key management** ù master + user keys with 30-day expiry, admin panel at `/admin`
-- **Automatic cleanup** ù evicts inactive torrents, removes stale files on a schedule
-- **Dual HTTP + HTTPS** ù optional TLS for extensions that require secure media sources
-- **Persistent metadata** ù LotusDB-backed cache survives restarts
+- **Instant streaming**  stream video files directly from magnet links or `.torrent` URLs
+- **HTTP range support**  seek anywhere in a video while it is still downloading
+- **Subtitle extraction**  extracts embedded subtitle tracks to WebVTT via ffmpeg
+- **API key management**  master + user keys with 30-day expiry, admin panel at `/admin`
+- **Automatic cleanup**  evicts inactive torrents, removes stale files on a schedule
+- **Dual HTTP + HTTPS**  optional TLS for extensions that require secure media sources
+- **Persistent metadata**  LotusDB-backed cache survives restarts
 
 ## Quick start
 
